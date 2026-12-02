@@ -282,7 +282,6 @@ further security reviews and performance validation.
 
 ## Author
 
-Anirudh
+**Anirudh Sonawane**
 
-Software Development | Full Stack Engineering |
-Backend Engineering | System Design
+GitHub: [@anirudhsonawane](https://github.com/anirudhsonawane)
