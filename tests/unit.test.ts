@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {seatIds,uuid,passwordHash,verifyPassword,sessionToken,readSession,ticketToken,readTicket,sign,verifyWebhook} from '../lib/core.ts';
+process.env.APP_SECRET='unit-test-secret-at-least-24-characters';process.env.WEBHOOK_SECRET='unit-webhook-secret-at-least-24-characters';
+const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+test('seat IDs sorted for stable lock ordering',()=>assert.deepEqual(seatIds([b,a]),[a,b]));
+test('duplicate, empty, oversized and invalid seat selections rejected',()=>{for(const x of [[a,a],[],Array(9).fill(a),['bad'],null])assert.throws(()=>seatIds(x));});
+test('UUID validation normalizes case',()=>{assert.equal(uuid(a.toUpperCase()),a);assert.throws(()=>uuid('1'));});
+test('password hash is salted and verifies correct password only',()=>{const h=passwordHash('pass123!');assert.notEqual(h,passwordHash('pass123!'));assert(verifyPassword('pass123!',h));assert(!verifyPassword('wrong',h));});
+test('session authenticity and expiry',()=>{const t=sessionToken(a,1000);assert.equal(readSession(t,1001),a);assert.equal(readSession(t,1000+8*3600_000),null);assert.equal(readSession(t.replace(a,b),1001),null);assert.equal(readSession(t+'.extra',1001),null);});
+test('QR token cannot be forged or used as a session',()=>{const t=ticketToken(a);assert.equal(readTicket(t),a);assert.throws(()=>readTicket(t.replace(a,b)));assert.equal(readSession(t),null);});
+test('webhook validates body, signature and replay time window',()=>{const body='{"type":"payment.succeeded"}',stamp='1000',sig=sign(`${stamp}.${body}`,process.env.WEBHOOK_SECRET!);assert(verifyWebhook(body,stamp,sig,1000000));assert(!verifyWebhook(body+' ',stamp,sig,1000000));assert(!verifyWebhook(body,stamp,sig,1300001));assert(!verifyWebhook(body,stamp,'wrong',1000000));});
