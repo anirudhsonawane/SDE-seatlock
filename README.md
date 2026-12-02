@@ -1,3 +1,4 @@
+[![CI](https://github.com/anirudhsonawane/SDE-seatlock/actions/workflows/ci.yml/badge.svg)](https://github.com/anirudhsonawane/SDE-seatlock/actions/workflows/ci.yml)
 # Seatlock
 
 ### High-Concurrency Ticket Booking System
